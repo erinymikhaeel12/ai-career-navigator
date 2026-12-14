@@ -302,14 +302,14 @@ a {
 .book { top: 39%; left: 0; }
 .laptop { bottom: 19%; left: 9%; }
 .science {
-  bottom: 10%;
+  bottom: 5%;
   right: 5%;
   color: var(--cyan);
 }
 
 .gear {
   top: 50%;
-  right: 0;
+  right: 10;
 }
 
 .visual-label {
