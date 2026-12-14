@@ -251,7 +251,7 @@ export default function ChatWidget({
 
             {isLoading && (
               <div className="chat-message bot-message">
-                جارى التفكير... سيتم الرد خلال 3 دقائق...
+                جارى التفكير ...
               </div>
             )}
 

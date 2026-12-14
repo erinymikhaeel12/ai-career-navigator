@@ -865,7 +865,7 @@ setSelectedMajorName(null);
       </section>
 
       <section className="final-cta" id="faq">
-        <p>YOUR FUTURE. YOUR CHOICES.</p>
+        <p> YOUR FUTURE...YOUR CHOICES</p>
         <h2>كل رحلة عظيمة تبدأ باكتشاف الذات.</h2>
         <button className="primary-btn" onClick={startJourney}>
           ابدأ رحلتك الآن ←
