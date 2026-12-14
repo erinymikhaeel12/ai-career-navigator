@@ -4,6 +4,16 @@ import { careerPaths } from "../../data/careerData";
 
 export async function POST(req: NextRequest) {
   try {
+    const apiKey = process.env.GROQ_API_KEY;
+
+    if (!apiKey) {
+      console.error("GROQ_API_KEY is missing");
+      return NextResponse.json(
+        { error: "إعدادات المساعد الذكي غير مكتملة." },
+        { status: 500 }
+      );
+    }
+
     const { messages } = await req.json();
 
     if (!Array.isArray(messages)) {
@@ -25,8 +35,7 @@ export async function POST(req: NextRequest) {
         content: msg.text.slice(0, 1000),
       }));
 
-
-const systemPrompt = `
+    const systemPrompt = `
 أنت مساعد AI Career Navigator، تساعد طلاب الثانوية في مصر على فهم الكليات والتخصصات والمسارات المهنية.
 
 قواعد الإجابة:
@@ -47,42 +56,43 @@ const systemPrompt = `
 ${JSON.stringify(careerPaths)}
 `;
 
-
-
     const response = await fetch(
-      "http://127.0.0.1:11434/api/chat",
+      "https://api.groq.com/openai/v1/chat/completions",
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
         },
-body: JSON.stringify({
-  model: "career-7b",
-  messages: [
-    { role: "system", content: systemPrompt },
-    ...conversation,
-  ],
-  stream: false,
-  options: {
-    temperature: 0.2,
-  num_predict: 180,
-    repeat_penalty: 1.2,
-    repeat_last_n: 64,
-    top_p: 0.85,
-  },
-}),
+        body: JSON.stringify({
+          model: "openai/gpt-oss-20b",
+          messages: [
+            { role: "system", content: systemPrompt },
+            ...conversation,
+          ],
+          max_completion_tokens: 500,
+        }),
       }
     );
 
     if (!response.ok) {
-      throw new Error("Ollama request failed");
+      const errorDetails = await response.text();
+      console.error("Groq API error:", response.status, errorDetails);
+
+      return NextResponse.json(
+        { error: "تعذر الحصول على رد من المساعد الذكي حاليًا." },
+        { status: 502 }
+      );
     }
 
     const data = await response.json();
 
-    return NextResponse.json({
-      reply: data.message?.content ?? "معذرة، لم أتمكن من تكوين إجابة.",
-    });
+    const reply =
+      data.choices?.[0]?.message?.content ??
+      "معذرة، لم أتمكن من تكوين إجابة.";
+
+    return NextResponse.json({ reply });
+
   } catch (error) {
     console.error("Chat API error:", error);
 
